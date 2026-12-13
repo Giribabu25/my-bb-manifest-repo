@@ -1,8 +1,8 @@
----
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: bank-statefulset
+  namespace: default
 spec:
   serviceName: bank-service
   replicas: 3
@@ -15,28 +15,31 @@ spec:
         app: db
     spec:
       containers:
-      - name: bank-container
-        image: 848910045230.dkr.ecr.eu-north-1.amazonaws.com/bank:dbimage
-        ports:
-        - containerPort: 3306
-        resources:
-          requests:
+        - name: bank-container
+          image: 848910045230.dkr.ecr.eu-north-1.amazonaws.com/bank:dbimage
+          ports:
+            - containerPort: 3306
+          resources:
+            requests:
               memory: "1Gi"
               cpu: "500m"
-          limits:
+            limits:
               memory: "2Gi"
               cpu: "1"
-        envFrom:
-          - secretRef:
-              name: bank-secret
-        volumeMounts:
-        - name: bank-persistant-storage
-          mountPath: /var/lib/mysql
+          envFrom:
+            - secretRef:
+                name: bank-secret
+          volumeMounts:
+            - name: bank-persistent-storage
+              mountPath: /var/lib/mysql
+
   volumeClaimTemplates:
-  - metadata:
-      name: bank-persistant-storage
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      resources:
-        requests:
-          storage: 5Gi
+    - metadata:
+        name: bank-persistent-storage
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: gp3
+        resources:
+          requests:
+            storage: 5Gi

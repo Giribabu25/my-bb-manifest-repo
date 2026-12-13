@@ -1,12 +1,15 @@
----
 apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: bank-pv
-  namespace: default
 spec:
   capacity:
     storage: 1Gi
+  volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
+  storageClassName: gp3
+  csi:
+    driver: ebs.csi.aws.com
+    volumeHandle: vol-06326762f0074093b
