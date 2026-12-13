@@ -1,0 +1,43 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bank-deploy
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: bank
+  template:
+    metadata:
+      labels:
+        app: bank
+    spec:
+      containers:
+      - name: bank-container
+        image: 848910045230.dkr.ecr.eu-north-1.amazonaws.com/bank:appimage
+        resources:
+          requests:
+              memory: "1Gi"
+              cpu: "500m"
+          limits:
+              memory: "2Gi"
+              cpu: "1"
+        ports:
+        - containerPort: 80
+        envFrom:
+          - configMapRef:
+              name: bank-config
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDeplaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDeplaySeconds: 15
+          periodSeconds: 5
