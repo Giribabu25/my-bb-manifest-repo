@@ -14,16 +14,17 @@ spec:
     targetPort: 80
 
 ---
+# Headless service for the MySQL StatefulSet
 apiVersion: v1
 kind: Service
 metadata:
   name: bank-mysql-service
   namespace: default
 spec:
-  ClusterIP: None
+  clusterIP: None
   selector:
-    app: bank-mysql
+    app: db
   ports:
   - protocol: TCP
     port: 3306
-
+    targetPort: 3306

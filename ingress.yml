@@ -7,8 +7,9 @@ metadata:
   labels:
     app.kubernetes.io/name: myingress
   annotations:
-    nginx.ingress.kuberntes.io/rewrite-targets: /
+    nginx.ingress.kubernetes.io/rewrite-target: /
 spec:
+  ingressClassName: nginx   # requires ingress-nginx controller installed
   rules:
     - http:
         paths:
@@ -17,5 +18,5 @@ spec:
           backend:
             service:
               name: bank-service
-              port: 
+              port:
                 number: 80

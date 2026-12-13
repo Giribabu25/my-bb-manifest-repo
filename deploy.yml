@@ -5,7 +5,7 @@ metadata:
   name: bank-deploy
   namespace: default
 spec:
-  replicas: 3
+  # replicas omitted on purpose: the HPA (min 2, max 10) controls it
   selector:
     matchLabels:
       app: bank
@@ -19,25 +19,27 @@ spec:
         image: 848910045230.dkr.ecr.eu-north-1.amazonaws.com/bank:appimage
         resources:
           requests:
-              memory: "1Gi"
-              cpu: "500m"
+            memory: "1Gi"
+            cpu: "500m"
           limits:
-              memory: "2Gi"
-              cpu: "1"
+            memory: "2Gi"
+            cpu: "1"
         ports:
         - containerPort: 80
         envFrom:
           - configMapRef:
               name: bank-config
+          - secretRef:          # app needs DB_USER / DB_PASSWORD
+              name: bank-secret
         livenessProbe:
           httpGet:
             path: /
             port: 80
-          initialDeplaySeconds: 30
+          initialDelaySeconds: 30
           periodSeconds: 10
         readinessProbe:
           httpGet:
             path: /
             port: 80
-          initialDeplaySeconds: 15
+          initialDelaySeconds: 15
           periodSeconds: 5

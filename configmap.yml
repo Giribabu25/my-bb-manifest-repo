@@ -5,5 +5,6 @@ metadata:
   name: bank-config
   namespace: default
 data:
-  DB_HOST: "mysqldb"
+  # must match the DB service name in service.yml
+  DB_HOST: "bank-mysql-service"
   DB_PORT: "3306"

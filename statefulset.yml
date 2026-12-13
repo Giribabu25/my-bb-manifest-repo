@@ -1,11 +1,12 @@
+---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: bank-statefulset
   namespace: default
 spec:
-  serviceName: bank-service
-  replicas: 3
+  serviceName: bank-mysql-service
+  replicas: 1            # plain MySQL has no replication; >1 gives separate, unsynced DBs
   selector:
     matchLabels:
       app: db
@@ -15,7 +16,7 @@ spec:
         app: db
     spec:
       containers:
-        - name: bank-container
+        - name: bank-db
           image: 848910045230.dkr.ecr.eu-north-1.amazonaws.com/bank:dbimage
           ports:
             - containerPort: 3306
@@ -29,17 +30,22 @@ spec:
           envFrom:
             - secretRef:
                 name: bank-secret
+          readinessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 20
+            periodSeconds: 10
           volumeMounts:
             - name: bank-persistent-storage
               mountPath: /var/lib/mysql
-
+              subPath: mysql   # avoids ext4 lost+found breaking MySQL init
   volumeClaimTemplates:
     - metadata:
         name: bank-persistent-storage
       spec:
         accessModes:
           - ReadWriteOnce
-        storageClassName: gp2
+        storageClassName: bank-storage
         resources:
           requests:
             storage: 1Gi
